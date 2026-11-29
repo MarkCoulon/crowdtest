@@ -1,0 +1,45 @@
+{
+  "uid": "crowdtest",
+  "title": "crowdtest",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "time": {"from": "now-1h", "to": "now"},
+  "templating": {
+    "list": [
+      {"name": "label", "label": "Release label", "type": "textbox", "query": ".*", "current": {"text": ".*", "value": ".*"}}
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "table",
+      "title": "Slowest steps (over 500 ms)",
+      "gridPos": {"x": 0, "y": 0, "w": 24, "h": 12},
+      "datasource": {"type": "tempo", "uid": "tempo"},
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "traceql",
+          "query": "{ resource.service.name = \"crowdtest\" && resource.crowdtest.label =~ \"$label\" && duration > 500ms }",
+          "tableType": "spans",
+          "limit": 100
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "p95 span duration by name",
+      "gridPos": {"x": 0, "y": 12, "w": 24, "h": 10},
+      "datasource": {"type": "tempo", "uid": "tempo"},
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "traceql",
+          "query": "{ resource.service.name = \"crowdtest\" && resource.crowdtest.label =~ \"$label\" } | quantile_over_time(duration, .95) by (name)"
+        }
+      ]
+    }
+  ]
+}

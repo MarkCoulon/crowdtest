@@ -1,0 +1,44 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "crowdtest"
+version = "0.2.0"
+description = "Check and load test any web app over HTTP: named sequences of HTTP steps, weighted users, passive security and N+1 checks."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Mark Coulon" }]
+keywords = ["load-testing", "docker", "http", "n+1", "security", "locust"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Topic :: System :: Benchmark",
+    "Intended Audience :: Developers",
+    "Private :: Do Not Upload",  # keeps PyPI (and twine) from ever accepting this package
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Testing",
+]
+dependencies = ["locust>=2.29,<3", "pyyaml>=6,<7", "requests>=2.32.4,<3", "urllib3>=2,<3", "gevent>=24", "greenlet>=3"]
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.1"]
+mysql = ["pymysql>=1.1"]
+otel = ["opentelemetry-sdk", "opentelemetry-exporter-otlp-proto-http"]
+
+[project.scripts]
+crowdtest = "crowdtest.cli:main"
+
+[dependency-groups]
+dev = ["pytest", "ruff", "opentelemetry-sdk", "opentelemetry-exporter-otlp-proto-http", "psycopg[binary]>=3.1", "pymysql>=1.1"]
+
+[tool.ruff]
+line-length = 170
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "D1"]
+ignore = ["UP031"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/crowdtest"]

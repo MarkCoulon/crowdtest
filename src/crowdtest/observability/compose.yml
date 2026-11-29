@@ -1,0 +1,13 @@
+name: crowdtest-observability
+
+services:
+  crowdtest-lgtm:
+    # Pulled from Docker Hub. Behind a mirror, set OTEL_LGTM_IMAGE to the mirrored image.
+    # If another program on your machine already uses a port, set GRAFANA_PORT / OTLP_HTTP_PORT to free ones.
+    image: ${OTEL_LGTM_IMAGE:-grafana/otel-lgtm:0.39.0}
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"  # Grafana, login admin / admin
+      - "127.0.0.1:${OTLP_GRPC_PORT:-4317}:4317"  # OTLP gRPC
+      - "127.0.0.1:${OTLP_HTTP_PORT:-4318}:4318"  # OTLP HTTP, what crowdtest sends to
+    # Bound to this machine only: Grafana's default login is admin / admin.
+    restart: unless-stopped
